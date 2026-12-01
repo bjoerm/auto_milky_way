@@ -2,9 +2,28 @@
 input_dir = "input"
 output_dir = "output"
 darktable_cli_path = "C:\\Program Files\\darktable\\bin\\darktable-cli"
+lightcraft_cli_path = "C:\\Program Files\\LightCraft\\lightcraft-cli"
+raw_engine = "lightcraft"  # "darktable" or "lightcraft" — set to "lightcraft" if you have LightCraft installed
 
 [processing]
 color_temperature = 5000  # Adjusts color temperature of the Milky Way. Lower = cooler/bluer, Higher = warmer/redder.
-exposure_boost_ev = 0.2  # Increases the exposure specifically within the Milky Way structures. Acts on the raw 16-bit linear data before any contrast enhancement happens. This essentially lifts the shadows and feeds a brighter image into the CLAHE (contrast enhancement) algorithm. Pushing this up will force the script to pull more structural details out of the dark dust clouds, but doing so naturally increases noise.
-clahe_clip_limit = 1.5  # Controls local contrast enhancement. Higher values pull out more detail but can add noise.
-milky_way_brightness_multiplier = 0.95  # Fine-tunes the final brightness of the Milky Way (1.0 = no change, < 1.0 = darker, > 1.0 = brighter). Acts as a "dimmer switch" on the final result, after the contrast has been enhanced and only within the Milky Way mask. This scales the pixels linearly. It does not pull new detail out of the shadows; it just makes whatever detail was generated brighter or darker.
+exposure_boost_ev = 0.5  # Increases exposure specifically within the Milky Way structures on linear data before contrast enhancement.
+clahe_clip_limit = 1.8  # Controls local contrast enhancement on the denoised diffuse layer (1.5-2.2 keeps the sky smooth).
+clahe_tile_grid_size = 16  # Grid size for CLAHE local contrast tiles (16 avoids patchy noise amplification).
+milky_way_brightness_multiplier = 1.0  # Overall brightness multiplier on the Milky Way mask.
+milky_way_mask_exponent = 1.3  # Falloff of the Milky Way mask (lower = broader coverage, higher = tight core).
+milky_way_horizon_suppression = 0.5  # Suppresses false detections near horizon light pollution domes.
+
+# Astrophotography "Popping" Enhancements
+sky_denoise_strength = 14.0  # Edge-preserving sky smoothing (0 = off, 12-18 = clean noise-free background while keeping stars crisp).
+sky_dehaze_strength = 0.28  # Subtracts diffuse background sky pedestal/airglow haze, deepening the dark sky for dramatic contrast.
+mw_clarity_fine_strength = 0.0  # Fine-scale sharpening (keep 0.0 to avoid amplifying high-ISO grain).
+mw_clarity_broad_strength = 0.85  # Broad-scale clarity enhancing the Great Rift and large dust structures for 3D depth.
+mw_core_luminance_boost = 0.25  # Targeted brightness lift on the Milky Way core (+25%).
+mw_vibrance_boost = 0.40  # Color vibrance boost in the core bringing out rich golden star clouds and nebula warmth.
+
+# Multi-signal Milky Way detection weights & gating
+mw_star_density_weight = 0.55  # Weight for DoG point-source star density signal (primary discriminator against LP & clouds).
+mw_nebulosity_weight = 0.45  # Weight for diffuse cool-channel nebulosity bandpass.
+mw_lp_suppression_strength = 0.75  # Aggressiveness of warm light pollution suppression.
+mw_confidence_threshold = 0.05  # Minimum confidence to trigger enhancement. Images without Milky Way (e.g. Orion, clouds) stay untouched.

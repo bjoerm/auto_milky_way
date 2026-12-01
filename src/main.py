@@ -11,11 +11,14 @@ from src.processor import DarktableProcessor
 def main():
     print("Auto Milky Way - Starting Processor")
     config = load_config()
-    
-    print(f"Loaded config: Input Dir = {config.paths.input_dir}, Output Dir = {config.paths.output_dir}")
-    
+
+    print(
+        f"Loaded config: Input Dir = {config.paths.input_dir}, Output Dir = {config.paths.output_dir}"
+    )
+
     processor = DarktableProcessor(config)
     processor.run_batch()
+
 
 if __name__ == "__main__":
     main()
